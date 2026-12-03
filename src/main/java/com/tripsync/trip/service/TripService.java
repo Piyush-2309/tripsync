@@ -47,6 +47,7 @@ public class TripService {
         trip.setDestination(request.destination());
         trip.setStartDate(request.startDate());
         trip.setEndDate(request.endDate());
+        trip.setBudget(request.budget());
         trip.setOwner(owner);
 
         // Save the trip first to generate its database ID.
