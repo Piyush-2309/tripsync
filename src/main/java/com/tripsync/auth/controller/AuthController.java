@@ -4,6 +4,8 @@ package com.tripsync.auth.controller;
 import com.tripsync.auth.dto.AuthResponse;
 import com.tripsync.auth.dto.LoginRequest;
 import com.tripsync.auth.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,8 @@ public class AuthController {
     private final AuthService authService;
 
     // POST /auth/login
+    @Operation(summary = "login", description = "Authenticate User ang Generate JWT")
+    @SecurityRequirements
     @PostMapping("/login")
     public ResponseEntity<?> login(
             // Validate incoming email and password fields.

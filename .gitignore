@@ -31,4 +31,19 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Generated documents and uploads
+uploads/
+
+# logs
+*.logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

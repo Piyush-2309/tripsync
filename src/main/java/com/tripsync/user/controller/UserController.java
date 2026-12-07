@@ -4,6 +4,8 @@ import com.tripsync.user.dto.ChangePasswordRequest;
 import com.tripsync.user.dto.RegisterRequest;
 import com.tripsync.user.dto.UserResponse;
 import com.tripsync.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
 
+    @Operation(summary = "register", description = "User Registration")
+    @SecurityRequirements
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request){
         UserResponse response = userService.register(request);
@@ -25,7 +29,10 @@ public class UserController {
                 .body(response);
     }
 
-
+    @Operation(
+            summary = "Change password",
+            description = "Change the authenticated user's password"
+    )
     @PatchMapping("/change-password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal UserDetails userDetails, @Valid @RequestBody ChangePasswordRequest request){
         userService.changePassword(

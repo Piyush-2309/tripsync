@@ -11,6 +11,8 @@ import com.tripsync.trip.repository.TripRepository;
 import com.tripsync.user.entity.User;
 import com.tripsync.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,10 @@ public class TripService {
     private final TripMemberRepository tripMemberRepository;
 
     // Creates a new trip and automatically adds its creator as OWNER.
+    @CacheEvict(
+            value = "myTrips",
+            key = "#authenticatedEmail"
+    )
     public TripResponse createTrip(
             String authenticatedEmail, CreateTripRequest request) {
 
@@ -69,6 +75,10 @@ public class TripService {
 
     // Retrieves all trips in which the authenticated user is a member.
     @Transactional(readOnly = true)
+    @Cacheable(
+            value = "myTrips",
+            key = "#authenticatedEmail"
+    )
     public List<TripResponse> getMyTrips(String authenticatedEmail) {
 
         User user = getUserByEmail(authenticatedEmail);
@@ -100,6 +110,10 @@ public class TripService {
     }
 
     // Updates trip information. Only the trip owner can perform this action.
+    @CacheEvict(
+            value = "myTrips",
+            allEntries = true
+    )
     public TripResponse updateTrip(
             Long tripId, String authenticatedEmail, UpdateTripRequest request) {
 
@@ -122,6 +136,10 @@ public class TripService {
     }
 
     // Deletes a trip and its associated membership records.
+    @CacheEvict(
+            value = "myTrips",
+            allEntries = true
+    )
     public void deleteTrip(Long tripId, String authenticatedEmail) {
 
         User user = getUserByEmail(authenticatedEmail);
@@ -200,6 +218,10 @@ public class TripService {
     }
 
     // Removes a member from a trip. Only the owner can perform this action.
+    @CacheEvict(
+            value = "myTrips",
+            allEntries = true
+    )
     public void removeMember(
             Long tripId, Long targetUserId, String authenticatedEmail) {
 

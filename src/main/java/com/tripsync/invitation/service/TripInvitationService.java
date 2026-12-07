@@ -19,6 +19,7 @@ import com.tripsync.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -214,6 +215,10 @@ public class TripInvitationService {
     // --------------------------------------------------
 
     @Transactional
+    @CacheEvict(
+            value = "myTrips",
+            key = "#authenticatedEmail"
+    )
     public InvitationResponse acceptInvitation(
             String token,
             String authenticatedEmail) {

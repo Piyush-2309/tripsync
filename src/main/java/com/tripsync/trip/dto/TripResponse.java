@@ -1,5 +1,6 @@
 package com.tripsync.trip.dto;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 public record TripResponse(
@@ -12,5 +13,5 @@ public record TripResponse(
         LocalDate endDate,
         Long ownerId,
         String ownerName
-) {
-}
+) implements Serializable
+{ }
