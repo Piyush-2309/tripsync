@@ -143,6 +143,13 @@
 			<version>3.2.1</version>
 		</dependency>
 
+		<!-- AWS SDK v2: S3-compatible object storage integration -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<version>2.60.0</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>

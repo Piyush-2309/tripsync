@@ -71,7 +71,12 @@ public class TripDocumentService {
             return toResponse(documentRepository.save(document));
 
         }catch (RuntimeException exception){
-            storageService.delete(storageKey);
+            try{
+                storageService.delete(storageKey);
+            }
+            catch (RuntimeException cleanupException) {
+                exception.addSuppressed(cleanupException);
+            }
             throw exception;
         }
     }
