@@ -1,73 +1,54 @@
+
 package com.tripsync.email.service;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-
-import lombok.RequiredArgsConstructor;
-
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
-import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 public class EmailService {
 
-    // Spring Boot automatically configures this using spring.mail properties.
-    private final JavaMailSender mailSender;
+    private final RestClient restClient = RestClient.create();
 
-    // Email address from which emails will be sent.
-    @Value("${spring.mail.username}")
+    @Value("${app.email.resend.api-key}")
+    private String apiKey;
+
+    @Value("${app.email.resend.from}")
     private String fromEmail;
 
-
-    /**
-     * Sends an HTML email to the specified recipient.
-     *
-     * @param to       recipient's email address
-     * @param subject  email subject
-     * @param htmlBody HTML content of the email
-     */
-    public void sendHtmlEmail(
-            String to,
-            String subject,
-            String htmlBody) {
+    public void sendHtmlEmail(String to, String subject, String htmlBody) {
 
         try {
+            restClient.post()
+                    .uri("https://api.resend.com/emails")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of(
+                            "from", fromEmail,
+                            "to", List.of(to),
+                            "subject", subject,
+                            "html", htmlBody
+                    ))
+                    .retrieve()
+                    .toBodilessEntity();
 
-            // Create a new email message.
-            MimeMessage message = mailSender.createMimeMessage();
-
-            // Helper simplifies configuring the email message.
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    message,
-                    false,
-                    StandardCharsets.UTF_8.name()
+        } catch (RestClientResponseException exception) {
+            throw new IllegalStateException(
+                    "Resend API rejected the email request. HTTP "
+                            + exception.getStatusCode().value()
+                            + ": " + exception.getResponseBodyAsString(),
+                    exception
             );
 
-            // Set sender and recipient email addresses.
-            helper.setFrom(fromEmail);
-            helper.setTo(to);
-
-            // Set the email subject.
-            helper.setSubject(subject);
-
-            // Set the email body.
-            // true indicates that the content is HTML.
-            helper.setText(htmlBody, true);
-
-            // Send the email through Gmail SMTP.
-            mailSender.send(message);
-
-        } catch (MessagingException | MailException exception) {
-
-            // Propagate the failure to the calling service.
+        } catch (RestClientException exception) {
             throw new IllegalStateException(
-                    "Failed to send email to: " + to,
+                    "Failed to communicate with Resend API.",
                     exception
             );
         }
